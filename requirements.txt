@@ -1,0 +1,6 @@
+fastapi==0.168.3
+uvicorn[standard]==0.58.0
+prometheus-fastapi-instrumentator==8.1.1
+python-json-logger==4.2.0
+pytest==9.2.0
+httpx==0.29.0
