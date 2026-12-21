@@ -1,9 +1,12 @@
+import asyncio
 import logging
+import random
 import sys
 
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.exception_handlers import request_validation_exception_handler
 from fastapi.exceptions import RequestValidationError
+from prometheus_fastapi_instrumentator import Instrumentator
 from pydantic import BaseModel, Field
 from pythonjsonlogger.json import JsonFormatter
 
@@ -20,6 +23,10 @@ logger.addHandler(handler)
 logger.setLevel(logging.INFO)
 
 app = FastAPI(title="Notes API")
+
+# --- Prometheus metrics: measures every request and exposes /metrics ---
+Instrumentator().instrument(app).expose(app)
+
 logger.info("Notes API starting", extra={"owner": OWNER})
 
 
@@ -39,6 +46,14 @@ next_id = 1
 @app.get("/health")
 def health():
     return {"status": "ok"}
+
+
+@app.get("/slow")
+async def slow():
+    delay = random.uniform(1, 2)
+    await asyncio.sleep(delay)
+    logger.info("Slow request finished", extra={"delay_seconds": round(delay, 2)})
+    return {"delay_seconds": round(delay, 2)}
 
 
 @app.post("/notes", response_model=Note, status_code=201)
