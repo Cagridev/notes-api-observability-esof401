@@ -25,7 +25,10 @@ logger.setLevel(logging.INFO)
 app = FastAPI(title="Notes API")
 
 # --- Prometheus metrics: measures every request and exposes /metrics ---
-Instrumentator().instrument(app).expose(app)
+Instrumentator().instrument(
+    app,
+    latency_lowr_buckets=(0.05, 0.1, 0.25, 0.5, 1, 1.5, 2, 3),
+).expose(app)
 
 logger.info("Notes API starting", extra={"owner": OWNER})
 
